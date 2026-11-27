@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="重力透支：下落赚钱，跳跃贷款，债务会变成重力。一个轻量 Canvas 竖井平台游戏。">
+    <title>重力透支 · WZA ARCADE</title>
+    <link rel="icon" href="images/photo.png">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/page-loader.css">
+    <script src="js/page-loader.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="css/overdraft.css?v=20261127-2">
+</head>
+<body class="overdraft-page">
+    <div id="nav-placeholder"></div>
+
+    <main class="od-main">
+        <section class="od-shell" aria-label="重力透支游戏">
+            <header class="od-head">
+                <div>
+                    <a class="od-back" href="games.html"><i class="fas fa-arrow-left" aria-hidden="true"></i> 返回游戏大厅</a>
+                    <p class="od-kicker">WZA ARCADE · CREDIT SHAFT</p>
+                    <h1>重力透支 <span>GRAVITY OVERDRAFT</span></h1>
+                    <p class="od-subtitle">下落赚钱，跳跃贷款。花超了，重力会替你还。</p>
+                </div>
+                <div class="od-head-side">
+                    <div class="od-best"><span>最高高度</span><strong id="bestHeight">0 m</strong><small id="bestScore">最佳 0</small></div>
+                    <button type="button" class="od-icon-btn" id="soundBtn" aria-label="音效"><i class="fas fa-volume-high" aria-hidden="true"></i></button>
+                </div>
+            </header>
+
+            <div class="od-stage" id="odStage">
+                <canvas id="odCanvas" width="420" height="640" aria-label="重力透支游戏画布"></canvas>
+                <div class="od-debt-glow" id="debtGlow" aria-hidden="true"></div>
+                <div class="od-vignette" aria-hidden="true"></div>
+
+                <div class="od-hud" id="odHud" hidden>
+                    <div class="od-hud-left">
+                        <span class="od-hud-label">高度</span>
+                        <strong id="hudHeight">0 m</strong>
+                        <span class="od-hud-sub">得分 <b id="hudScore">0</b></span>
+                    </div>
+                    <div class="od-hud-center">
+                        <span class="od-hud-label">存款</span>
+                        <strong class="od-deposit" id="hudDeposit">220</strong>
+                        <span class="od-hud-sub">跳跃费用 <b id="hudCost">30</b></span>
+                    </div>
+                    <div class="od-hud-right">
+                        <div class="od-debt-line">
+                            <span class="od-hud-label">债务</span>
+                            <strong id="hudDebt">0</strong>
+                            <small id="hudInterest">利息 5.0s</small>
+                        </div>
+                        <div class="od-debt-track"><i id="debtFill"></i></div>
+                    </div>
+                </div>
+
+                <div class="od-toast" id="odToast" role="status" aria-live="polite"></div>
+                <div class="od-prompt" id="odPrompt" hidden></div>
+
+                <div class="od-menu" id="odMenu">
+                    <div class="od-menu-card">
+                        <p class="od-kicker">GRAVITY OVERDRAFT</p>
+                        <h2>重力透支</h2>
+                        <p class="od-menu-lead">一款“跳跃是贷款”的竖向平台游戏。</p>
+                        <div class="od-rules">
+                            <span><i>↓</i> 下落产生存款</span>
+                            <span><i>↑</i> 跳跃消耗信用</span>
+                            <span><i>!</i> 债务提高重力</span>
+                            <span><i>¥</i> 回执可以还款</span>
+                        </div>
+                        <button type="button" class="od-primary-btn" id="startBtn">开始透支 <i class="fas fa-arrow-up" aria-hidden="true"></i></button>
+                        <p class="od-menu-note">A D / ← → 移动 · 空格跳跃 · Shift 在当铺典当 · R 重开</p>
+                    </div>
+                </div>
+
+                <div class="od-over" id="odOver" hidden>
+                    <div class="od-over-card">
+                        <p class="od-kicker" id="overKicker">ACCOUNT CLOSED</p>
+                        <h2 id="overTitle">信用破产</h2>
+                        <div class="od-over-stats">
+                            <span><small>最高高度</small><strong id="overHeight">0 m</strong></span>
+                            <span><small>最终得分</small><strong id="overScore">0</strong></span>
+                            <span><small>未偿债务</small><strong id="overDebt">0</strong></span>
+                        </div>
+                        <p class="od-best-line" id="overBest"></p>
+                        <button type="button" class="od-primary-btn" id="againBtn">再借一次 <i class="fas fa-rotate-right" aria-hidden="true"></i></button>
+                        <button type="button" class="od-text-btn" id="menuBtn">返回标题</button>
+                    </div>
+                </div>
+
+                <div class="od-touch" id="odTouch" aria-hidden="true">
+                    <div class="od-touch-move">
+                        <button type="button" class="od-touch-btn" data-control="left" aria-label="向左"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+                        <button type="button" class="od-touch-btn" data-control="right" aria-label="向右"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+                    </div>
+                    <div class="od-touch-actions">
+                        <button type="button" class="od-touch-btn od-touch-btn--pawn" data-control="pawn" aria-label="典当">典当</button>
+                        <button type="button" class="od-touch-btn od-touch-btn--jump" data-control="jump" aria-label="跳跃">跳</button>
+                    </div>
+                </div>
+            </div>
+
+            <footer class="od-footer">
+                <span>重力透支 · WZA ARCADE</span>
+                <span>成绩保存在本机 · <a href="games.html">游戏大厅</a></span>
+            </footer>
+        </section>
+    </main>
+
+    <div id="footer-placeholder"></div>
+    <script src="script.js"></script>
+    <script src="js/overdraft.js?v=20261127-5"></script>
+</body>
+</html>

@@ -744,3 +744,67 @@ body.theme-dark.games-page {
     letter-spacing: 0.16em;
 }
 .game-card:hover .race-mini-car { transform: translate(7px, -7px) rotate(-3deg) scale(1.06); }
+
+/* 重力透支 */
+.game-thumb--overdraft {
+    background:
+        radial-gradient(circle at 74% 22%, rgba(236, 201, 112, 0.25), transparent 28%),
+        linear-gradient(155deg, #1b241d 0%, #0b110d 56%, #070a08 100%);
+}
+.game-scene--overdraft { overflow: hidden; }
+.od-mini-ledger {
+    position: absolute;
+    inset: 12% 10%;
+    border: 1px solid rgba(220, 195, 132, 0.2);
+    background:
+        repeating-linear-gradient(0deg, transparent 0 17px, rgba(218, 194, 133, 0.11) 18px),
+        linear-gradient(150deg, rgba(47, 57, 41, 0.35), rgba(8, 12, 9, 0.62));
+    transform: rotate(-4deg);
+}
+.od-mini-ruler {
+    position: absolute;
+    top: 17%;
+    bottom: 16%;
+    left: 17%;
+    width: 1px;
+    background: repeating-linear-gradient(180deg, rgba(236, 211, 148, 0.45) 0 2px, transparent 2px 10px);
+}
+.od-mini-token {
+    position: absolute;
+    z-index: 2;
+    left: 50%;
+    top: 34%;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-left: -22px;
+    color: #182014;
+    background: radial-gradient(circle at 35% 30%, #ffe7a8, #c99e51 62%, #8e6c32);
+    border: 2px solid #f9dda0;
+    border-radius: 50%;
+    font-family: Consolas, monospace;
+    font-size: 1.2rem;
+    font-weight: 900;
+    box-shadow: 0 8px 20px rgba(203, 157, 75, 0.3);
+}
+.od-mini-platform {
+    position: absolute;
+    z-index: 2;
+    height: 6px;
+    background: #d2b36c;
+    border-radius: 2px;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3);
+}
+.od-mini-platform--1 { left: 23%; bottom: 28%; width: 27%; }
+.od-mini-platform--2 { right: 15%; bottom: 47%; width: 22%; }
+.od-mini-debt {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    color: #e87f68;
+    font-family: Consolas, monospace;
+    font-size: 0.52rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+}
