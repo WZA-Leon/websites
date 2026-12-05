@@ -18,6 +18,9 @@
     const prevBtn = document.getElementById('mbtiPrevBtn');
     const nextBtn = document.getElementById('mbtiNextBtn');
     const stepCounter = document.getElementById('mbtiStepCounter');
+    const pageNavPlaceholder = document.getElementById('nav-placeholder');
+    const pageFooterPlaceholder = document.getElementById('footer-placeholder');
+    const pageHero = document.querySelector('.quiz-hero');
     const warningEl = document.getElementById('quizWarning');
     const toast = document.getElementById('quizToast');
     const mbtiDetailEl = document.getElementById('mbtiDetail');
@@ -41,7 +44,8 @@
         startedAt: 0,
         answerData: null,
         mbti: null,
-        currentQuestion: 0
+        currentQuestion: 0,
+        answerTimer: 0
     };
 
     const quizCache = new Map();
@@ -114,6 +118,39 @@
         return data;
     }
 
+    function setMbtiFocusMode(enabled) {
+        document.body.classList.toggle('mbti-focus-mode', Boolean(enabled));
+        if (pageNavPlaceholder) pageNavPlaceholder.hidden = Boolean(enabled);
+        if (pageFooterPlaceholder) pageFooterPlaceholder.hidden = Boolean(enabled);
+        if (pageHero) pageHero.hidden = Boolean(enabled);
+        const siteNav = document.getElementById('main-nav');
+        const siteFooter = document.querySelector('body > footer');
+        if (siteNav) siteNav.hidden = Boolean(enabled);
+        if (siteFooter) siteFooter.hidden = Boolean(enabled);
+        if (enabled) {
+            const quizBackBtn = document.getElementById('quizBackBtn');
+            if (quizBackBtn && quizBackBtn.parentElement) {
+                quizBackBtn.parentElement.insertBefore(quizBackBtn, quizBackBtn.parentElement.firstChild);
+                quizBackBtn.hidden = false;
+            }
+        } else if (pageHero) {
+            pageHero.hidden = false;
+        }
+    }
+
+    function scheduleMbtiAdvance(questionIndex) {
+        window.clearTimeout(state.answerTimer);
+        if (!isMbti(state.quiz) || questionIndex !== state.currentQuestion) return;
+        const isLast = state.currentQuestion >= state.quiz.questions.length - 1;
+        if (isLast) return;
+
+        state.answerTimer = window.setTimeout(() => {
+            // 切题前再次确认用户没有离开当前题。
+            if (!isMbti(state.quiz) || state.currentQuestion !== questionIndex) return;
+            moveMbtiQuestion(1);
+        }, 500);
+    }
+
     async function startQuiz(category) {
         if (loadingCategory) return;
 
@@ -139,6 +176,8 @@
             state.answerData = null;
             state.mbti = null;
             state.currentQuestion = 0;
+            window.clearTimeout(state.answerTimer);
+            state.answerTimer = 0;
 
             categorySection.classList.add('hidden');
             result.classList.add('hidden');
@@ -150,6 +189,9 @@
             quizContainer.classList.remove('hidden');
             quizContainer.classList.toggle('is-mbti', isMbti(quiz));
             quizEl.classList.toggle('quiz-question-list--scale', isMbti(quiz));
+            if (!isMbti(quiz) && pageHero) pageHero.hidden = false;
+            setMbtiFocusMode(isMbti(quiz));
+            state.currentQuestion = 0;
             if (stepNav) stepNav.hidden = !isMbti(quiz);
             if (submitArea) submitArea.classList.toggle('is-mbti-submit', isMbti(quiz));
 
@@ -265,10 +307,18 @@
                 : '下一题 <i class="fas fa-arrow-right" aria-hidden="true"></i>';
         }
         if (submitBtn) submitBtn.hidden = state.currentQuestion !== total - 1;
+        if (stepNav) {
+            const progressLabel = stepCounter;
+            if (progressLabel) {
+                progressLabel.setAttribute('aria-label', `第 ${state.currentQuestion + 1} 题，共 ${total} 题`);
+            }
+        }
 
         if (warningEl && !warningEl.dataset.persistent) warningEl.textContent = '';
         const current = document.getElementById(`question-${state.currentQuestion}`);
-        if (current) current.focus({ preventScroll: true });
+        if (current) {
+            if (typeof current.focus === 'function') current.focus({ preventScroll: true });
+        }
         updateProgress();
     }
 
@@ -277,6 +327,8 @@
         const nextIndex = state.currentQuestion + delta;
         if (nextIndex < 0 || nextIndex >= state.quiz.questions.length) return;
         state.currentQuestion = nextIndex;
+        window.clearTimeout(state.answerTimer);
+        state.answerTimer = 0;
         if (warningEl) {
             warningEl.textContent = '';
             delete warningEl.dataset.persistent;
@@ -331,6 +383,7 @@
         updateProgress();
         if (isMbti(state.quiz) && questionIndex === state.currentQuestion && nextBtn) {
             nextBtn.innerHTML = '下一题 <i class="fas fa-arrow-right" aria-hidden="true"></i>';
+            scheduleMbtiAdvance(questionIndex);
         }
     }
 
@@ -344,7 +397,11 @@
         if (progressWrap) progressWrap.setAttribute('aria-valuenow', String(percentage));
 
         const answeredEl = document.getElementById('quizAnsweredCount');
-        if (answeredEl) answeredEl.textContent = `${answered} / ${total} 已作答`;
+        if (answeredEl) {
+            answeredEl.textContent = isMbti(state.quiz)
+                ? `${answered} / ${total} 已作答 · 当前第 ${state.currentQuestion + 1} 题`
+                : `${answered} / ${total} 已作答`;
+        }
     }
 
     // ---------- MBTI 计分 ----------
@@ -554,14 +611,24 @@
     function submitQuiz() {
         if (!state.quiz) return;
 
+        if (isMbti(state.quiz)) {
+            window.clearTimeout(state.answerTimer);
+            state.answerTimer = 0;
+            if (warningEl) {
+                warningEl.textContent = '';
+                delete warningEl.dataset.persistent;
+            }
+            submitMbtiTest();
+            return;
+        }
+
         const total = state.quiz.questions.length;
         const answered = Object.keys(state.answers).length;
 
         if (answered < total) {
-            const message = isMbti(state.quiz)
-                ? `还有 ${total - answered} 题没有作答，未作答的题目按「说不清」处理。仍要查看结果吗？`
-                : `还有 ${total - answered} 题没有作答，未作答将计为错误。仍要提交吗？`;
-            const proceed = window.confirm(message);
+            const proceed = window.confirm(
+                `还有 ${total - answered} 题没有作答，未作答将计为错误。仍要提交吗？`
+            );
             if (!proceed) {
                 const firstUnanswered = state.quiz.questions.findIndex(
                     (_, index) => state.answers[index] === undefined
@@ -587,9 +654,19 @@
 
     function showResult(quiz, data) {
         quizContainer.classList.add('hidden');
+        const isMbtiResult = isMbti(quiz) || data.quiz.type === 'mbti';
+        setMbtiFocusMode(isMbtiResult);
+        quizContainer.classList.remove('is-mbti');
+        if (stepNav) stepNav.hidden = true;
+        if (submitArea) submitArea.classList.remove('is-mbti-submit');
+        if (submitBtn) {
+            submitBtn.hidden = false;
+            submitBtn.classList.remove('is-mbti-submit-button');
+        }
         result.classList.remove('hidden');
+        setMbtiFocusMode(false);
 
-        const mbti = isMbti(quiz) || data.quiz.type === 'mbti';
+        const mbti = isMbtiResult;
         result.classList.toggle('is-mbti', mbti);
         result.classList.toggle('is-personality', mbti);
 
@@ -935,9 +1012,18 @@
             if (!proceed) return;
         }
 
+        window.clearTimeout(state.answerTimer);
+        state.answerTimer = 0;
         quizContainer.classList.add('hidden');
+        setMbtiFocusMode(false);
         quizContainer.classList.remove('is-mbti');
         quizEl.classList.remove('quiz-question-list--scale');
+        if (stepNav) stepNav.hidden = true;
+        if (submitArea) submitArea.classList.remove('is-mbti-submit');
+        if (submitBtn) {
+            submitBtn.hidden = false;
+            submitBtn.classList.remove('is-mbti-submit-button');
+        }
         result.classList.add('hidden');
         result.classList.remove('is-mbti', 'is-personality');
         if (mbtiDetailEl) {
@@ -951,6 +1037,7 @@
         state.answers = {};
         state.answerData = null;
         state.mbti = null;
+        state.currentQuestion = 0;
 
         if (progressBar) progressBar.style.width = '0%';
         if (progressWrap) progressWrap.setAttribute('aria-valuenow', '0');
@@ -975,6 +1062,8 @@
             state.answers = {};
             state.startedAt = Date.now();
             state.mbti = null;
+            state.currentQuestion = 0;
+            setMbtiFocusMode(true);
 
             const data = {
                 quiz: { id: MBTI_CATEGORY, title: quiz.title, type: 'mbti' },
@@ -1037,8 +1126,10 @@
 
         const quizBackBtn = document.getElementById('quizBackBtn');
         if (quizBackBtn) quizBackBtn.addEventListener('click', backToCategories);
-
         if (submitBtn) submitBtn.addEventListener('click', submitQuiz);
+
+        if (prevBtn) prevBtn.addEventListener('click', () => moveMbtiQuestion(-1));
+        if (nextBtn) nextBtn.addEventListener('click', () => moveMbtiQuestion(1));
 
         const retryBtn = document.getElementById('retryBtn');
         if (retryBtn) {
