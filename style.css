@@ -2478,6 +2478,33 @@ html.theme-dark .site-loader {
     }
 }
 
+/* 页脚里的 MBTI 入口用黄色高亮，和其他链接区分开 */
+.footer-links a.footer-link--mbti {
+    gap: 6px;
+    color: #d97706;
+    font-weight: 700;
+}
+
+.footer-links a.footer-link--mbti::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: #f59e0b;
+    border-radius: 50%;
+}
+
+.footer-links a.footer-link--mbti:hover {
+    color: #b45309;
+}
+
+body.theme-dark .footer-links a.footer-link--mbti {
+    color: #fbbf24;
+}
+
+body.theme-dark .footer-links a.footer-link--mbti:hover {
+    color: #fde68a;
+}
+
 /* 竖屏时即使物理宽度较大，也收成手机版的内容宽度 */
 @media (orientation: portrait) {
     .container {

@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
@@ -7,10 +7,10 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/page-loader.css">
     <script src="js/page-loader.js"></script>
-    <link rel="stylesheet" type="text/css" href="style.css">
+    <link rel="stylesheet" type="text/css" href="style.css?v=20261205-1">
     <link rel="stylesheet" href="css/site-refresh.css">
-    <link rel="stylesheet" href="css/home.css">
-    <link rel="stylesheet" href="css/friends.css">
+    <link rel="stylesheet" href="css/home.css?v=20261205-1">
+    <link rel="stylesheet" href="css/friends.css?v=20261205-1">
     <link rel="stylesheet" href="css/audio-player.css">
     <link rel="stylesheet" href="css/commits.css">
 </head>
@@ -65,7 +65,7 @@
                     <button type="button" class="quick-filter" data-filter="create">创作</button>
                     <button type="button" class="quick-filter" data-filter="about">关于</button>
                 </div>
-                <span class="quick-count" id="quickCount" aria-live="polite">11 个入口</span>
+                <span class="quick-count" id="quickCount" aria-live="polite">12 个入口</span>
             </div>
 
             <div class="quick-grid" id="quickGrid">
@@ -105,11 +105,20 @@
                     <span class="quick-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></span>
                 </a>
 
-                <a class="quick-card" href="quiz.html" data-type="content" data-keywords="测验 题库 测试 答题 知识 题目">
+                <a class="quick-card" href="quiz.html" data-type="content" data-keywords="测验 题库 测试 答题 知识 题目 心理 性格 人格 mbti">
                     <span class="quick-icon"><i class="fas fa-circle-question" aria-hidden="true"></i></span>
                     <span class="quick-copy">
                         <strong>知识测验</strong>
-                        <small>6 类题库，答完有回顾</small>
+                        <small>5 类知识题与答题回顾</small>
+                    </span>
+                    <span class="quick-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></span>
+                </a>
+
+                <a class="quick-card quick-card--mbti" href="quiz.html#mbti" data-type="content" data-keywords="mbti 人格 性格 心理 测试 测评 16型 内向 外向">
+                    <span class="quick-icon"><i class="fas fa-fingerprint" aria-hidden="true"></i></span>
+                    <span class="quick-copy">
+                        <strong>MBTI 人格测试 <em class="quick-badge">NEW</em></strong>
+                        <small>20 题，四维度看你的偏好</small>
                     </span>
                     <span class="quick-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></span>
                 </a>

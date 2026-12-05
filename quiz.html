@@ -3,12 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WZA 测验 · 知识挑战</title>
+    <title>WZA 测验 · 知识挑战与 MBTI 人格测试</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="css/page-loader.css">
     <script src="js/page-loader.js"></script>
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="css/quiz.css">
+    <link rel="stylesheet" href="style.css?v=20261205-1">
+    <link rel="stylesheet" href="css/quiz.css?v=20261205-1">
 </head>
 <body>
     <div id="nav-placeholder"></div>
@@ -17,12 +17,12 @@
         <div class="container">
             <div class="quiz-hero-inner">
                 <p class="quiz-kicker"><i class="fas fa-circle-question" aria-hidden="true"></i> WZA QUIZ</p>
-                <h1>知识测验</h1>
-                <p class="quiz-hero-lead">选一个感兴趣的分类，答完题会给出得分、逐题回顾，以及可以复制或下载的答题数据。</p>
+                <h1>知识测验与人格测试</h1>
+                <p class="quiz-hero-lead">知识类目答完给分、逐题回顾；人格测试用 20 道题看你在四个维度上的偏好，结果含雷达图和逐维度解读，只保存在本机。</p>
                 <div class="quiz-hero-stats">
-                    <span><strong>6</strong><small>个分类</small></span>
-                    <span><strong id="quizTotalQuestions">90</strong><small>道题目</small></span>
-                    <span><strong>JSON</strong><small>答题数据</small></span>
+                    <span><strong>5</strong><small>个知识类目</small></span>
+                    <span><strong>20</strong><small>道人格题</small></span>
+                    <span><strong>本地</strong><small>结果存档</small></span>
                 </div>
             </div>
         </div>
@@ -33,7 +33,19 @@
             <div class="quiz-section-head">
                 <p class="quiz-kicker">CHOOSE A TOPIC</p>
                 <h2>选择测验分类</h2>
-                <p>每个分类 15 道题。提交后可以查看正确答案、逐题回顾，并导出本次作答的 JSON 数据。</p>
+                <p>知识类目每个 15 道题，提交后可以查看正确答案、逐题回顾，并导出本次作答的 JSON 数据。</p>
+            </div>
+
+            <div class="mbti-history" id="mbtiHistory" hidden>
+                <div class="mbti-history-copy">
+                    <span class="mbti-history-kicker">上次结果</span>
+                    <strong id="mbtiHistoryType">INTJ · 战略规划者</strong>
+                    <small id="mbtiHistoryMeta">2026-12-05 完成</small>
+                </div>
+                <div class="mbti-history-actions">
+                    <button type="button" class="quiz-btn-small" id="mbtiHistoryView">查看上次结果</button>
+                    <button type="button" class="quiz-btn-small" id="mbtiHistoryClear">清除</button>
+                </div>
             </div>
 
             <div class="category-cards" id="categoryCards">
@@ -87,15 +99,19 @@
                     <span class="category-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></span>
                 </button>
 
-                <button type="button" class="category-card" data-category="personality">
+                <button type="button" class="category-card category-card--mbti" data-category="personality" id="mbtiCard">
                     <span class="category-icon"><i class="fas fa-fingerprint" aria-hidden="true"></i></span>
                     <span class="category-copy">
-                        <strong>性格测试</strong>
-                        <small>用 15 道题看看你的倾向</small>
+                        <strong>MBTI 人格测试 <em class="category-badge">专业版</em></strong>
+                        <small>20 题，四个维度看你的偏好</small>
                     </span>
-                    <span class="category-count">15 道题</span>
+                    <span class="category-count">20 道题</span>
                     <span class="category-arrow"><i class="fas fa-arrow-right" aria-hidden="true"></i></span>
                 </button>
+            </div>
+
+            <div class="mbti-note">
+                <p><strong>关于这套测试</strong>题目由本站自编，参照 MBTI 的四组偏好维度计分，<b>不是官方 MBTI 量表</b>，也不构成心理或医学诊断。所有作答和结果只保存在这台设备的浏览器里，不会上传。</p>
             </div>
         </div>
     </section>
@@ -116,7 +132,17 @@
 
             <div id="quiz" class="quiz-question-list"></div>
 
-            <div class="quiz-submit-area">
+            <nav class="mbti-step-nav" id="mbtiStepNav" aria-label="题目导航" hidden>
+                <button type="button" class="quiz-btn-ghost mbti-nav-btn" id="mbtiPrevBtn" disabled>
+                    <i class="fas fa-arrow-left" aria-hidden="true"></i> 上一题
+                </button>
+                <span class="mbti-step-counter" id="mbtiStepCounter" aria-live="polite">第 1 / 20 题</span>
+                <button type="button" class="btn mbti-nav-btn" id="mbtiNextBtn">
+                    下一题 <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                </button>
+            </nav>
+
+            <div class="quiz-submit-area" id="quizSubmitArea">
                 <p class="quiz-warning" id="quizWarning" role="status" aria-live="polite"></p>
                 <button type="button" class="btn submit-btn" id="submitBtn">提交答案 <i class="fas fa-paper-plane" aria-hidden="true"></i></button>
             </div>
@@ -140,6 +166,8 @@
                     </div>
                 </div>
             </div>
+
+            <div class="mbti-detail card" id="mbtiDetail" hidden></div>
 
             <div class="answer-data card" id="answerDataSection">
                 <div class="answer-data-head">
@@ -169,6 +197,6 @@
     <div id="footer-placeholder"></div>
 
     <script src="script.js"></script>
-    <script src="js/quiz.js"></script>
+    <script src="js/quiz.js?v=20261205-1"></script>
 </body>
 </html>

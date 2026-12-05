@@ -1128,6 +1128,109 @@ body.theme-light .friend-home-meta span {
     }
 }
 
+/* 个人主页：MBTI 人格测试入口卡片 */
+.card.friend-home-card.home-mbti-card {
+    position: relative;
+    border-color: rgba(217, 119, 6, 0.3);
+    background:
+        linear-gradient(140deg, rgba(250, 204, 21, 0.12), transparent 58%),
+        var(--card-bg);
+}
+
+.home-mbti-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 4px;
+    background: linear-gradient(180deg, #f59e0b, #fbbf24);
+    border-radius: 4px 0 0 4px;
+}
+
+.home-mbti-card h2 i {
+    color: #b45309;
+}
+
+.home-mbti-points {
+    margin: 0 0 18px;
+    padding: 0;
+    list-style: none;
+}
+
+.home-mbti-points li {
+    display: flex;
+    gap: 10px;
+    padding: 9px 0;
+    color: var(--text-secondary);
+    border-top: 1px dashed var(--border-light);
+    font-size: 0.9rem;
+    line-height: 1.7;
+}
+
+.home-mbti-points li span {
+    flex: 0 0 44px;
+    color: #b45309;
+    font-weight: 700;
+}
+
+.home-mbti-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+}
+
+.home-mbti-tip {
+    margin: 12px 0 0;
+    color: var(--text-secondary);
+    font-size: 0.76rem;
+    line-height: 1.65;
+    opacity: 0.9;
+}
+
+.home-mbti-history-link {
+    color: #b45309;
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+}
+
+.home-mbti-history-link:hover {
+    color: #92400e;
+}
+
+body.theme-dark .home-mbti-history-link {
+    color: #fbbf24;
+}
+
+body.theme-dark .home-mbti-history-link:hover {
+    color: #fde68a;
+}
+
+body.theme-dark .home-mbti-card h2 i,
+body.theme-dark .home-mbti-points li span {
+    color: #fbbf24;
+}
+
+@media (max-width: 480px) {
+    .home-mbti-actions .btn {
+        width: 100%;
+        text-align: center;
+    }
+
+    .home-mbti-points li {
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .home-mbti-points li span {
+        flex-basis: auto;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .friend-card,
     .friend-card.reveal,

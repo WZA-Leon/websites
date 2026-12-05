@@ -123,6 +123,7 @@ function buildFooterHTML() {
                         <li><a href="${sitePath('friends.html')}">友链</a></li>
                         <li><a href="${sitePath('features.html')}">能力图谱</a></li>
                         <li><a href="${sitePath('quiz.html')}">知识测验</a></li>
+                        <li><a class="footer-link--mbti" href="${sitePath('quiz.html')}#mbti">MBTI 人格测试</a></li>
                         <li><a href="${sitePath('site-map.html')}">全部导航</a></li>
                     </ul>
                 </div>

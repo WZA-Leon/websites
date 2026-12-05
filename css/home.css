@@ -197,7 +197,6 @@
     border: 1px dashed var(--border-light);
     border-radius: 16px;
 }
-
 .quick-empty[hidden] {
     display: none;
 }
@@ -271,5 +270,55 @@
 
     .quick-card {
         padding: 14px;
+    }
+}
+
+/* MBTI 人格测试入口：黄色高亮 */
+.quick-card--mbti {
+    border-color: rgba(217, 119, 6, 0.38);
+    background:
+        linear-gradient(135deg, rgba(250, 204, 21, 0.16), rgba(251, 191, 36, 0.06) 60%, transparent),
+        var(--card-bg);
+    box-shadow: 0 8px 22px rgba(217, 119, 6, 0.12);
+}
+
+.quick-card--mbti::before {
+    background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    opacity: 1;
+}
+
+.quick-card--mbti .quick-icon {
+    color: #b45309;
+    background: rgba(250, 204, 21, 0.22);
+    border-color: rgba(217, 119, 6, 0.28);
+}
+
+.quick-card--mbti .quick-arrow {
+    color: #b45309;
+    opacity: 0.9;
+}
+
+.quick-card--mbti:hover {
+    border-color: #d97706;
+    box-shadow: 0 14px 30px rgba(217, 119, 6, 0.2);
+}
+
+.quick-badge {
+    display: inline-block;
+    margin-left: 5px;
+    padding: 1px 6px;
+    color: #7c2d12;
+    background: #fbbf24;
+    border-radius: 999px;
+    font-size: 0.6rem;
+    font-style: normal;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    vertical-align: 1px;
+}
+
+@media (max-width: 680px), (orientation: portrait) {
+    .quick-card--mbti {
+        box-shadow: none;
     }
 }

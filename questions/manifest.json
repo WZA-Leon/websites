@@ -4,5 +4,5 @@
   {"id": "science", "title": "科学常识", "filename": "science.json", "description": "物理、化学与生物基础", "type": "quiz", "count": 15},
   {"id": "geography", "title": "地理常识", "filename": "geography.json", "description": "国家、城市与自然地理", "type": "quiz", "count": 15},
   {"id": "culture", "title": "文化知识", "filename": "culture.json", "description": "节日、文学与历史常识", "type": "quiz", "count": 15},
-  {"id": "personality", "title": "性格测试", "filename": "personality.json", "description": "用 15 道题看看你的倾向", "type": "personality", "count": 15}
+  {"id": "personality", "title": "MBTI 人格测试", "filename": "personality.json", "description": "20 题，四个维度看你的偏好", "type": "mbti", "count": 20}
 ]
