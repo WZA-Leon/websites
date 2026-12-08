@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CJQ · 个人主页</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="../css/friends.css">
+    <link rel="stylesheet" href="../css/audio-player.css">
+</head>
+<body class="friend-home friend-home--cjq theme-light">
+    <script src="../js/friend-theme.js"></script>
+
+    <header class="friend-home-header">
+        <a class="friend-home-back" href="../friends.html" aria-label="返回友链列表">
+            <i class="fas fa-arrow-left" aria-hidden="true"></i>
+            <span>返回友链</span>
+        </a>
+        <button type="button" class="friend-home-theme" id="friendThemeToggle" data-friend-theme-toggle title="切换主题" aria-label="切换主题">🌈</button>
+    </header>
+
+    <main class="friend-home-main">
+        <section class="friend-home-hero">
+            <div class="container">
+                <div class="friend-home-profile">
+                    <img class="friend-home-avatar" src="../images/friends/cjq.jpg" alt="CJQ的头像" width="150" height="150">
+                    <div class="friend-home-title">
+                        <p class="friend-home-kicker">JACK's PROFILE</p>
+                        <h1>这里是<span>CJQ</span>的个人主页 😎</h1>
+                        <p class="friend-home-tagline">宅，懒，睡，混。颜狗，只想和好看的人玩。</p>
+                        <div class="friend-home-meta">
+                            <span><i class="fas fa-location-dot" aria-hidden="true"></i> 辽宁大连</span>
+                            <span><i class="fas fa-cake-candles" aria-hidden="true"></i> 16 岁 · 水瓶座</span>
+                            <span><i class="fas fa-graduation-cap" aria-hidden="true"></i> 大连五中 · 高二</span>
+                            <span><i class="fas fa-ruler-vertical" aria-hidden="true"></i> 173cm</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="container friend-home-content">
+            <div class="audio-player-mount"
+                 data-audio-player
+                 data-src="../media/colors.mp3"
+                 data-title="Colors"
+                 data-artist="CJQ的歌单 - 边听边逛"></div>
+
+            <div class="friend-home-grid">
+                <div class="friend-home-main-col">
+                    <section class="card friend-home-card">
+                        <h2><i class="fas fa-user" aria-hidden="true"></i> 关于我</h2>
+                        <p>我是 CJQ，也可以叫我 Jack，大连市第五中学高二的学生（档案里自称“高二的神”）。</p>
+                        <p>自我介绍很简单：宅，懒，睡，混。性格高冷，特长是当透明人和出片。拿过最佳搞笑奖，同时也是大连市忧郁排行榜第一。</p>
+                        <p>音乐方面，是林俊杰、周杰伦的铁粉；不喜欢日漫。吃的喜欢肯德基的冰镇可乐，蘑菇、木耳、肥肉、茄子、苦瓜绝对不行。喜欢开朗乐观的人，讨厌没教养的人。</p>
+                        <p class="friend-home-quote">“Only1”</p>
+                    </section>
+
+                    <section class="card friend-home-card">
+                        <h2><i class="fas fa-heart" aria-hidden="true"></i> 喜欢的事</h2>
+                        <div class="friend-home-project-grid">
+                            <article class="friend-home-project">
+                                <h3>音乐与摄影</h3>
+                                <p>林俊杰、周杰伦铁粉，最近也在唱歌。喜欢摄影，技能是“出片”。</p>
+                                <div class="friend-home-project-tags">
+                                    <span>林俊杰</span><span>周杰伦</span><span>唱歌</span><span>摄影</span>
+                                </div>
+                            </article>
+                            <article class="friend-home-project">
+                                <h3>游戏与运动</h3>
+                                <p>爱好广泛，喜欢打游戏，也喜欢运动。5年级学过象棋、书法和篮球。</p>
+                                <div class="friend-home-project-tags">
+                                    <span>游戏</span><span>运动</span><span>篮球</span>
+                                </div>
+                            </article>
+                            <article class="friend-home-project">
+                                <h3>旅行与美食</h3>
+                                <p>喜欢旅行和美食，肯德基的冰镇可乐是心头好。</p>
+                                <div class="friend-home-project-tags">
+                                    <span>旅行</span><span>美食</span><span>冰镇可乐</span>
+                                </div>
+                            </article>
+                            <article class="friend-home-project">
+                                <h3>当个透明人</h3>
+                                <p>高冷，特长是当透明人。平时就喜欢宅、懒、睡、混。</p>
+                                <div class="friend-home-project-tags">
+                                    <span>高冷</span><span>透明人</span><span>宅</span>
+                                </div>
+                            </article>
+                        </div>
+                    </section>
+
+                    <section class="card friend-home-card">
+                        <h2><i class="fas fa-scale-balanced" aria-hidden="true"></i> 喜欢与不喜欢</h2>
+                        <div class="friend-home-project-grid">
+                            <article class="friend-home-project">
+                                <h3>喜欢的</h3>
+                                <ul class="friend-home-recent">
+                                    <li><strong>音乐：</strong>林俊杰、周杰伦铁粉</li>
+                                    <li><strong>食物：</strong>肯德基的冰镇可乐</li>
+                                    <li><strong>人物：</strong>开朗乐观的人</li>
+                                </ul>
+                            </article>
+                            <article class="friend-home-project">
+                                <h3>不喜欢的</h3>
+                                <ul class="friend-home-recent">
+                                    <li><strong>音乐：</strong>日漫</li>
+                                    <li><strong>食物：</strong>蘑菇、木耳、肥肉、茄子、苦瓜</li>
+                                    <li><strong>人物：</strong>没教养的人</li>
+                                </ul>
+                            </article>
+                        </div>
+                    </section>
+
+                    <section class="card friend-home-card">
+                        <h2><i class="fas fa-clock-rotate-left" aria-hidden="true"></i> 时间线</h2>
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <div class="timeline-date">2016</div>
+                                <h3>第一次参加围棋比赛</h3>
+                                <p>2016年，第一次参加围棋比赛。</p>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-date">小学4年级</div>
+                                <h3>小提琴展演</h3>
+                                <p>小学4年级参加小提琴展演。</p>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-date">5年级</div>
+                                <h3>兴趣拓展</h3>
+                                <p>5年级学习象棋、书法、篮球。</p>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-date">初中</div>
+                                <h3>来到五中</h3>
+                                <p>初中好好学习3年，来到了五中。</p>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="timeline-date">现在</div>
+                                <h3>耍起生活</h3>
+                                <p>正式开始了耍起生活。</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="card friend-home-card">
+                        <h2><i class="fas fa-book-open" aria-hidden="true"></i> 最近</h2>
+                        <ul class="friend-home-recent">
+                            <li>最近在唱歌。</li>
+                            <li>神人离我远一点。</li>
+                            <li>颜狗，只想和好看的人玩。</li>
+                        </ul>
+                    </section>
+                </div>
+
+                <aside class="friend-home-side">
+                    <section class="card friend-home-card">
+                        <h2><i class="fas fa-id-card" aria-hidden="true"></i> 基本信息</h2>
+                        <ul class="friend-home-info-list">
+                            <li><span>姓名</span><strong>CJQ（Jack）</strong></li>
+                            <li><span>性别</span><strong>男</strong></li>
+                            <li><span>年龄</span><strong>16 岁</strong></li>
+                            <li><span>生日</span><strong>02 月 09 日 · 水瓶座</strong></li>
+                            <li><span>身高</span><strong>173 cm</strong></li>
+                            <li><span>所在地</span><strong>大连市</strong></li>
+                            <li><span>学校</span><strong>第五中学</strong></li>
+                            <li><span>身份</span><strong>高二的神</strong></li>
+                            <li><span>性格</span><strong>高冷</strong></li>
+                            <li><span>特长</span><strong>当透明人 / 出片</strong></li>
+                        </ul>
+                    </section>
+
+                    <section class="card friend-home-card">
+                        <h2><i class="fas fa-trophy" aria-hidden="true"></i> 小成就</h2>
+                        <p>最佳搞笑奖。</p>
+                        <p>大连市忧郁排行榜第一。</p>
+                    </section>
+
+                    <section class="card friend-home-card">
+                        <h2><i class="fas fa-paper-plane" aria-hidden="true"></i> 联系方式</h2>
+                        <ul class="friend-home-contact-list">
+                            <li>
+                                <a href="weixin://" aria-label="微信号 cjq100209" title="微信号：cjq100209">
+                                    <span class="friend-home-contact-icon"><i class="fab fa-weixin" aria-hidden="true"></i></span>
+                                    <span class="friend-home-contact-text"><small>微信</small><strong>cjq100209</strong></span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="https://wpa.qq.com/msgrd?v=3&amp;uin=3650008247&amp;site=qq&amp;menu=yes" target="_blank" rel="noopener" aria-label="QQ 3650008247">
+                                    <span class="friend-home-contact-icon"><i class="fab fa-qq" aria-hidden="true"></i></span>
+                                    <span class="friend-home-contact-text"><small>QQ</small><strong>3650008247</strong></span>
+                                </a>
+                            </li>
+                            <li>
+                                <a href="tel:13795160218" aria-label="电话 13795160218">
+                                    <span class="friend-home-contact-icon"><i class="fas fa-phone" aria-hidden="true"></i></span>
+                                    <span class="friend-home-contact-text"><small>电话</small><strong>13795160218</strong></span>
+                                </a>
+                            </li>
+                        </ul>
+                    </section>
+
+                    <section class="card friend-home-card">
+                        <h2><i class="fas fa-quote-left" aria-hidden="true"></i> 想说的话</h2>
+                        <p>颜狗，只想和好看的人玩。</p>
+                        <p>神人离我远一点。</p>
+                        <p>Only1。</p>
+                    </section>
+                </aside>
+            </div>
+
+            <p class="friend-home-note">这是CJQ的好友主页；歌曲为占位内容，联系方式仅用于朋友联系，添加时请说明来意。</p>
+        </div>
+    </main>
+    <script src="../js/audio-player.js"></script>
+</body>
+</html>
