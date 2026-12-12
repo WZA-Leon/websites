@@ -9,6 +9,7 @@
     <script src="js/page-loader.js"></script>
     <link rel="stylesheet" href="style.css?v=20261205-1">
     <link rel="stylesheet" href="css/friends.css?v=20261205-1">
+    <link rel="stylesheet" href="css/friend-cloud.css?v=20261212-5">
 </head>
 <body class="friends-page">
     <div id="nav-placeholder"></div>
@@ -385,6 +386,41 @@
                 </article>
             </div>
 
+            <div class="friend-cloud-panel" id="friendCloudPanel">
+                <div class="friend-cloud-head">
+                    <div>
+                        <p class="friend-cloud-kicker">ORIGIN BASE · SHARED DATABASE</p>
+                        <h2>云存档好友主页</h2>
+                        <p>好友从 <a href="inquiry.html">主页信息问卷</a> 导出 JSON 后，可以上传到 Reori 分享数据库。填写同一个分享码，就能在这里直接读取并生成主页卡片。</p>
+                    </div>
+                    <a class="friend-cloud-docs" href="https://reori.cn/docs#db" target="_blank" rel="noopener">查看 DB 文档</a>
+                </div>
+                <div class="friend-cloud-config">
+                    <label class="friend-cloud-field">
+                        <span>Reori 分享码</span>
+                        <input id="friendCloudShare" type="text" placeholder="例如 AbCdEf123456，或粘贴完整分享链接" autocomplete="off" spellcheck="false">
+                    </label>
+                    <label class="friend-cloud-field">
+                        <span>数据库令牌（读取私有存档时）</span>
+                        <input id="friendCloudToken" type="password" placeholder="可留空；只保存在当前标签页" autocomplete="off" spellcheck="false">
+                    </label>
+                    <div class="friend-cloud-actions">
+                        <button type="button" class="friend-cloud-btn" id="friendCloudLoad">读取云存档</button>
+                    </div>
+                </div>
+                <p class="friend-cloud-status" id="friendCloudStatus">分享码只保存在本机浏览器。填写后会自动读取 profiles/ 目录。</p>
+                <div class="friend-cloud-upload" id="friendCloudUploadBox">
+                    <label class="friend-cloud-upload-file">
+                        <i class="fas fa-file-arrow-up" aria-hidden="true"></i>
+                        <span>选择好友 JSON</span>
+                        <input type="file" id="friendCloudFile" accept="application/json,.json">
+                    </label>
+                    <button type="button" class="friend-cloud-btn friend-cloud-btn--ghost" id="friendCloudUpload">上传到云存档</button>
+                </div>
+                <div class="friend-cloud-grid" id="friendCloudGrid"></div>
+                <p class="friend-cloud-empty" id="friendCloudEmpty">还没有填写分享码。问卷页上传 JSON 后，回来填写同一个分享码即可。</p>
+            </div>
+
             <p class="friends-note">
                 <i class="fas fa-circle-info" aria-hidden="true"></i>
                 <span>以上为好友的个人主页；部分联系方式与动态仍在整理中，联系方式仅供朋友联系。</span>
@@ -404,5 +440,7 @@
 
     <div id="footer-placeholder"></div>
     <script src="script.js"></script>
+    <script src="js/friend-cloud.js?v=20261212-5"></script>
+    <script src="js/friends-cloud.js?v=20261212-5"></script>
 </body>
 </html>

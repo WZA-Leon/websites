@@ -10,6 +10,7 @@
     <script src="js/page-loader.js"></script>
     <link rel="stylesheet" href="style.css?v=20261205-1">
     <link rel="stylesheet" href="css/inquiry.css">
+    <link rel="stylesheet" href="css/friend-cloud.css?v=20261212-5">
 </head>
 <body class="inquiry-page">
     <div id="nav-placeholder"></div>
@@ -107,6 +108,31 @@
                         <p class="inquiry-memory-note">最多保留 8 份，只存在本机；共用电脑请及时删除，清空问卷不会删除记忆。</p>
                     </section>
 
+
+                    <section class="inquiry-card inquiry-cloud-card" id="inquiryCloud">
+                        <div class="inquiry-card-head">
+                            <h2><i class="fas fa-cloud-arrow-up" aria-hidden="true"></i> 云存档</h2>
+                            <a class="friend-cloud-docs" href="https://reori.cn/docs#db" target="_blank" rel="noopener">DB 文档</a>
+                        </div>
+                        <p class="friend-cloud-status">把导出的档案上传到 Reori 分享数据库，好友可以从友链页直接打开。分享码保存在本机，令牌只保存在当前标签页。</p>
+                        <div class="friend-cloud-config">
+                            <label class="friend-cloud-field">
+                                <span>分享码</span>
+                                <input id="cloudShareCode" type="text" placeholder="例如 AbCdEf123456" autocomplete="off" spellcheck="false">
+                            </label>
+                            <label class="friend-cloud-field">
+                                <span>数据库令牌</span>
+                                <input id="cloudToken" type="password" placeholder="可留空；需要写权限时填写" autocomplete="off" spellcheck="false">
+                            </label>
+                            <div class="friend-cloud-actions">
+                                <button type="button" class="friend-cloud-btn friend-cloud-btn--ghost" id="cloudSaveConfig">保存配置</button>
+                                <button type="button" class="friend-cloud-btn" id="cloudUploadBtn">上传 JSON</button>
+                            </div>
+                        </div>
+                        <p class="friend-cloud-status" id="cloudStatus" role="status" aria-live="polite">尚未配置云存档。</p>
+                        <p class="friend-cloud-path" id="cloudPath" hidden></p>
+                    </section>
+
                     <section class="inquiry-card">
                         <div class="inquiry-card-head">
                             <h2><i class="fas fa-code" aria-hidden="true"></i> JSON 预览</h2>
@@ -124,6 +150,7 @@
 
     <div id="footer-placeholder"></div>
     <script src="script.js"></script>
-    <script src="js/inquiry.js"></script>
+    <script src="js/friend-cloud.js?v=20261212-5"></script>
+    <script src="js/inquiry.js?v=20261212-3"></script>
 </body>
 </html>
