@@ -1,6 +1,17 @@
-/* =======================================================
-   主页信息问卷
-   ======================================================= */
+/* 问卷云端提交仅在用户主动点击按钮后进行。 */
+.inquiry-cloud-card .friend-cloud-actions {
+    margin-top: 16px;
+}
+
+.inquiry-cloud-card .friend-cloud-btn {
+    min-height: 42px;
+    padding: 10px 20px;
+}
+
+.inquiry-cloud-card .friend-cloud-status {
+    line-height: 1.7;
+}
+
 
 .inquiry-page {
     background: var(--bg-primary);

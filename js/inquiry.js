@@ -1380,45 +1380,54 @@
     }
 
 
-    /* ---------- Reori 分享数据库云存档 ---------- */
+    /* ---------- Reori 云存档：纯前端匿名追加（不需要令牌） ---------- */
 
-    function initCloud() {
-        const shareInput = document.getElementById('cloudShareCode');
-        const tokenInput = document.getElementById('cloudToken');
-        const saveButton = document.getElementById('cloudSaveConfig');
-        const uploadButton = document.getElementById('cloudUploadBtn');
-        const status = document.getElementById('cloudStatus');
-        const pathLine = document.getElementById('cloudPath');
-        if (!shareInput || !uploadButton || !status) return;
+    const REORI_HOST = 'https://reori.cn';
+    const REORI_SHARE_KEY = 'wza.reori.share.v1';
+    const MAX_UPLOAD_BYTES = 60000;
 
-        if (!window.FriendCloud) {
-            setCloudStatus('云存档脚本未加载，请检查 js/friend-cloud.js。', 'error');
-            return;
+    function pad2(value) {
+        return String(value).padStart(2, '0');
+    }
+
+    function randomId() {
+        const cryptoObj = window.crypto;
+        if (cryptoObj && typeof cryptoObj.randomUUID === 'function') return cryptoObj.randomUUID();
+        const bytes = new Uint8Array(16);
+        if (cryptoObj && typeof cryptoObj.getRandomValues === 'function') cryptoObj.getRandomValues(bytes);
+        else for (let index = 0; index < bytes.length; index += 1) bytes[index] = Math.floor(Math.random() * 256);
+        return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+    }
+
+    function decodeShare(raw) {
+        const text = String(raw == null ? '' : raw).trim();
+        if (!text) return '';
+        try {
+            const decoded = atob(text.replace(/-/g, '+').replace(/_/g, '/'));
+            return /^[A-Za-z0-9_-]{4,128}$/.test(decoded) ? decoded : '';
+        } catch (error) {
+            return '';
         }
+    }
 
-        const params = new URLSearchParams(location.search);
-        if (params.get('share')) window.FriendCloud.setShare(params.get('share'));
-        shareInput.value = window.FriendCloud.getShare();
-        tokenInput.value = window.FriendCloud.getToken();
-
-        if (saveButton) {
-            saveButton.addEventListener('click', () => {
-                const code = window.FriendCloud.setShare(shareInput.value);
-                window.FriendCloud.setToken(tokenInput.value);
-                shareInput.value = code;
-                if (!code) {
-                    setCloudStatus('请填写 Reori 分享码，例如分享链接里的 12 位码。', 'error');
-                    return;
-                }
-                setCloudStatus('分享码已保存到本机；数据库令牌只保留在当前标签页。', 'ok');
-                showCloudPath(pathLine, '');
-            });
+    function reoriShare() {
+        const config = window.REORI_UPLOAD || {};
+        const fromConfig = decodeShare(config.shareB64);
+        if (fromConfig) return fromConfig;
+        const plain = String(config.share == null ? '' : config.share).trim();
+        if (/^[A-Za-z0-9_-]{4,128}$/.test(plain)) return plain;
+        try {
+            const stored = String(localStorage.getItem(REORI_SHARE_KEY) || '').trim();
+            return /^[A-Za-z0-9_-]{4,128}$/.test(stored) ? stored : '';
+        } catch (error) {
+            return '';
         }
+    }
 
-        uploadButton.addEventListener('click', uploadCloud);
-        if (shareInput.value) {
-            setCloudStatus('分享码已读取。上传前请确认这份问卷的必填项已经完成。', '');
-        }
+    function uploadPath() {
+        const now = new Date();
+        const date = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
+        return `profiles/inquiry-${date}-${randomId()}.json`;
     }
 
     function setCloudStatus(message, kind) {
@@ -1428,37 +1437,37 @@
         status.className = `friend-cloud-status${kind ? ` is-${kind}` : ''}`;
     }
 
-    function showCloudPath(pathLine, path) {
-        if (!pathLine) return;
-        pathLine.replaceChildren();
-        if (!path) {
-            pathLine.hidden = true;
+    function reoriErrorMessage(status, data) {
+        const detail = data && (data.error || data.message || data.detail);
+        if (status === 401 || status === 403) {
+            return '云存档拒绝了这次提交：请在 Reori 的权限设置里给未登录用户开放 profiles/ 的追加权限。';
+        }
+        if (status === 404) return '找不到对应的分享，请确认分享码是否正确、分享是否仍然有效。';
+        if (status === 413) return '档案内容过大，请精简后重试。';
+        if (status === 429) return '提交过于频繁，请稍后再试。';
+        return detail || `提交失败（HTTP ${status}）`;
+    }
+
+    function initCloud() {
+        const button = document.getElementById('cloudUploadBtn');
+        if (!button) return;
+        button.addEventListener('click', uploadCloud);
+        if (!reoriShare()) {
+            button.disabled = true;
+            setCloudStatus('上传尚未配置：请在 js/reori-config.js 填入分享码后重新部署。', 'error');
             return;
         }
-        pathLine.hidden = false;
-        pathLine.appendChild(document.createTextNode('云存档路径：'));
-        const code = document.createElement('code');
-        code.textContent = path;
-        pathLine.appendChild(code);
+        button.disabled = false;
+        setCloudStatus('填写完成后点击「提交档案」，档案会直接保存到 Reori 云存档。', '');
     }
 
     async function uploadCloud() {
-        const shareInput = document.getElementById('cloudShareCode');
-        const tokenInput = document.getElementById('cloudToken');
-        const uploadButton = document.getElementById('cloudUploadBtn');
-        const pathLine = document.getElementById('cloudPath');
-        if (!window.FriendCloud) {
-            setCloudStatus('云存档脚本未加载，请检查 js/friend-cloud.js。', 'error');
-            return;
-        }
+        const button = document.getElementById('cloudUploadBtn');
+        if (!button || button.disabled) return;
 
-        const code = window.FriendCloud.setShare(shareInput.value);
-        const token = window.FriendCloud.setToken(tokenInput.value);
-        shareInput.value = code;
-        if (!code) {
-            setCloudStatus('请先填写 Reori 分享码。', 'error');
-            toast('请先填写 Reori 分享码');
-            shareInput.focus();
+        const share = reoriShare();
+        if (!share) {
+            setCloudStatus('上传尚未配置：请在 js/reori-config.js 填入分享码后重新部署。', 'error');
             return;
         }
 
@@ -1468,42 +1477,56 @@
             const problems = [];
             if (result.missing.length) problems.push(`还差 ${result.missing.length} 项必填`);
             if (result.invalid.length) problems.push(`${result.invalid.length} 项格式待修正`);
-            setCloudStatus(`不能上传：${problems.join('，')}。`, 'error');
-            toast(`${problems.join('，')}，完成后才能上传云存档`);
+            setCloudStatus(`不能提交：${problems.join('，')}。`, 'error');
+            toast(`${problems.join('，')}，完成后才能提交档案`);
             return;
         }
 
-        if (uploadButton) {
-            uploadButton.disabled = true;
-            uploadButton.textContent = '上传中…';
+        let body;
+        try {
+            body = JSON.stringify({ path: uploadPath(), json: JSON.parse(exportText()) });
+        } catch (error) {
+            setCloudStatus('无法生成档案内容，请刷新页面后重试。', 'error');
+            return;
         }
-        setCloudStatus('正在写入 Reori 分享数据库…', '');
-        showCloudPath(pathLine, '');
+        if (new TextEncoder().encode(body).length > MAX_UPLOAD_BYTES) {
+            setCloudStatus('档案内容过大，请精简后重试。', 'error');
+            return;
+        }
+
+        button.disabled = true;
+        button.textContent = '提交中…';
+        setCloudStatus('正在提交到 Reori 云存档…', '');
 
         try {
-            const payload = JSON.parse(exportText());
-            const path = window.FriendCloud.fileName(payload);
-            await window.FriendCloud.writeJSON(code, path, payload, token);
-            saveDraft();
-            remember('已上传云存档', { silent: true });
-            setCloudStatus('上传成功。把同一个分享码告诉好友，他们就能在友链页读取。', 'ok');
-            showCloudPath(pathLine, path);
-            toast('云存档上传成功');
-        } catch (error) {
-            const message = error && error.message ? error.message : '上传失败';
-            const suffix = error && (error.status === 401 || error.status === 403)
-                ? '。请检查数据库令牌是否有效、是否有 profiles/ 写入权限。'
-                : '';
-            setCloudStatus(`${message}${suffix}`, 'error');
-            toast('云存档上传失败，请检查分享码和权限');
-        } finally {
-            if (uploadButton) {
-                uploadButton.disabled = false;
-                uploadButton.textContent = '上传 JSON';
+            const response = await fetch(`${REORI_HOST}/f/${encodeURIComponent(share)}/.db/append`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body,
+                credentials: 'omit',
+                cache: 'no-store'
+            });
+            let data = null;
+            try { data = await response.json(); } catch (error) {}
+            if (!response.ok || (data && data.ok === false)) {
+                throw new Error(reoriErrorMessage(response.status, data));
             }
+            saveDraft();
+            remember('已提交给站长', { silent: true });
+            setCloudStatus('档案已提交，站长会登录 Reori 后台查看。请勿重复提交。', 'ok');
+            toast('档案提交成功');
+        } catch (error) {
+            const message = error && error.message ? error.message : '';
+            setCloudStatus(
+                message || '无法连接到 Reori 云存档：请确认网络正常，且分享允许本站跨域提交。',
+                'error'
+            );
+            toast('提交失败，请稍后重试');
+        } finally {
+            button.disabled = false;
+            button.textContent = '提交档案';
         }
     }
-
     /* ---------- 操作 ---------- */
 
     function bindEvents() {

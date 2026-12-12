@@ -53,7 +53,7 @@
 - **项目文档**：`project-data/<id>/README.md` 与 `js/projects-list.js`。
 - **摄影作品**：`images/photograph/` 下的 `index.json` 决定分类与作品，图片文件与对应索引放在同一目录。
 - **主页信息问卷**：`inquiry.html` 收集做个人主页所需的完整资料（简介、成就、联系方式、喜好、时间线、项目作品等），支持本机草稿、填写记忆（最多 8 份，可恢复/删除）、JSON 预览、复制与下载；必填项全部完成后才允许导出。入口在 `friends.html` 底部，导出结构见 `js/inquiry.js` 的 `buildProfile()`。
-- **Reori 云存档**：`friends.html` 与 `inquiry.html` 通过 `js/friend-cloud.js` 接入 [Reori 分享数据库](https://reori.cn/docs#db)。在问卷页填写分享码后上传 `profiles/<名字>-<时间>.json`，友链页用同一个分享码读取并展示。分享码存在 localStorage，数据库令牌只存在 sessionStorage；需要在分享中给对应身份组开放 `.data/profiles/` 的读写权限。友链页也支持直接选择 JSON 上传。
+- **问卷云端提交**：`inquiry.html` 的「提交档案」按钮用纯前端 JS 直接向 Reori 分享数据库追加 JSON，无需令牌或后端。分享码填在 `js/reori-config.js`（可用 base64），访客不需要任何输入；友链页只展示站长维护的好友卡片。权限需在 Reori 里把 visitor 设为「只追加、不可读」，详见 `docs/inquiry-upload.md`。
 - **生成好友主页**：`tools/build_friend.py` 把问卷导出的 JSON 编译成静态 HTML，默认输出到 `friends/friend-<名字>.html`。用法：
   ```bash
   python tools/build_friend.py path/to/profile.json
