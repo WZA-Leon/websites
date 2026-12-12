@@ -440,5 +440,15 @@ window.addEventListener('DOMContentLoaded', () => {
     initContentImageWrapping();
     initContentImageLightbox();
     initScrollReveal();
+    // 全站生日公告与好友资料按生日日期更新；脚本会自动排除好友个人页和游戏页。
+    if (!document.querySelector('script[data-birthday-feature]')) {
+        const birthdayScript = document.createElement('script');
+        const siteScript = Array.from(document.scripts).find((script) => /(?:^|\/)script\.js(?:\?|$)/.test(script.src));
+        const birthdayRoot = siteScript ? new URL('.', siteScript.src) : new URL('.', location.href);
+        window.BIRTHDAY_DATA_URL = new URL('data/friends-birthdays.json', birthdayRoot).href;
+        birthdayScript.src = new URL('js/birthdays.js?v=20261212-1', birthdayRoot).href;
+        birthdayScript.dataset.birthdayFeature = 'true';
+        document.body.appendChild(birthdayScript);
+    }
     // 页面特定模块由各页面自己的JS负责初始化
 });

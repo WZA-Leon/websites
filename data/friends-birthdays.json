@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "timezone": "Asia/Shanghai",
+  "birthdayWindowDays": 1,
+  "gradeRules": {
+    "entryAge": 6,
+    "cutoffMonth": 8,
+    "cutoffDay": 31,
+    "schoolStartMonth": 9,
+    "schoolStartDay": 1,
+    "primaryYears": 6,
+    "middleYears": 3,
+    "highYears": 3,
+    "universityYears": 4
+  },
+  "friends": [
+    { "id": "friend-cxykevin", "name": "cxykevin", "birthday": "2009-10-26", "profile": "friends/friend-cxykevin.html", "known": true, "updateGrade": true },
+    { "id": "friend-fyy", "name": "冯猷悠", "birthday": "待核实：08-16", "profile": "friends/friend-fyy.html", "known": false },
+    { "id": "friend-hyt", "name": "HYT（Honey）", "birthday": "待核实：12-09", "profile": "friends/friend-hyt.html", "known": false },
+    { "id": "friend-cjq", "name": "CJQ（Jack）", "birthday": "待核实：02-09", "profile": "friends/friend-cjq.html", "known": false },
+    { "id": "friend-lys", "name": "李禹硕", "birthday": "2010-07-09", "profile": "friends/friend-lys.html", "known": true, "updateGrade": true },
+    { "id": "friend-lmq", "name": "lmq（🐛）", "birthday": "待核实：01-31", "profile": "friends/friend-lmq.html", "known": false },
+    { "id": "friend-tr", "name": "唐冉", "birthday": "2010-03-03", "profile": "friends/friend-tr.html", "known": true, "updateGrade": true },
+    { "id": "friend-hyz", "name": "HYZ", "birthday": "待补充", "profile": "friends/friend-hyz.html", "known": false },
+    { "id": "friend-sjy", "name": "隋佳怡（Akrio）", "birthday": "待核实：04-13", "profile": "friends/friend-sjy.html", "known": false },
+    { "id": "friend-sm", "name": "孙陌（Max）", "birthday": "待核实：11-09", "profile": "friends/friend-sm.html", "known": false },
+    { "id": "friend-syz", "name": "宋雨泽", "birthday": "待补充", "profile": "friends/friend-syz.html", "known": false },
+    { "id": "friend-tyl", "name": "谭钰霖（Peter / tyl）", "birthday": "待核实：10-30", "profile": "friends/friend-tyl.html", "known": false },
+    { "id": "friend-wxy", "name": "canigetakiss", "birthday": "待核实：07-15", "profile": "friends/friend-wxy.html", "known": false },
+    { "id": "friend-zyc", "name": "周雨辰（Goose）", "birthday": "待核实：02-19", "profile": "friends/friend-zyc.html", "known": false }
+  ]
+}
