@@ -54,6 +54,7 @@
 - **摄影作品**：`images/photograph/` 下的 `index.json` 决定分类与作品，图片文件与对应索引放在同一目录。
 - **主页信息问卷**：`inquiry.html` 收集做个人主页所需的完整资料（简介、成就、联系方式、喜好、时间线、项目作品等），支持本机草稿、填写记忆（最多 8 份，可恢复/删除）、JSON 预览、复制与下载；必填项全部完成后才允许导出。入口在 `friends.html` 底部，导出结构见 `js/inquiry.js` 的 `buildProfile()`。
 - **问卷云端提交**：`inquiry.html` 的「提交档案」按钮用纯前端 JS 直接向 Reori 分享数据库追加 JSON，无需令牌或后端。分享码填在 `js/reori-config.js`（可用 base64），访客不需要任何输入；友链页只展示站长维护的好友卡片。权限需在 Reori 里把 visitor 设为「只追加、不可读」，详见 `docs/inquiry-upload.md`。
+- **游戏云存档**：`js/reori-db.js`（Reori 分享数据库客户端）与 `js/cloud-save.js`（右下角「云存档」浮层）覆盖 `match3.html`、`fruitmerge.html`、`plantcurse.html`、`racing3d.html`、`overdraft.html`。给页面 `<body>` 加 `data-cloud-game` / `data-cloud-label` / `data-cloud-prefix` 即可挂载；存档写到分享的 `saves/<用户名>/<游戏>.json`，只搬运该前缀下的游戏存档键，站点自身 key 不会上传。未登录访客在面板里可注册/登录，登录用户只能读写自己的目录。下载恢复会把数据写回 `localStorage` 后刷新页面，因此「下载云端存档」相当于覆盖本机进度。
 - **生成好友主页**：`tools/build_friend.py` 把问卷导出的 JSON 编译成静态 HTML，默认输出到 `friends/friend-<名字>.html`。用法：
   ```bash
   python tools/build_friend.py path/to/profile.json

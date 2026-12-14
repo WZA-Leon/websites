@@ -1,0 +1,240 @@
+/* 游戏云存档（Reori 分享数据库）—— 仅收录云存档面板所需样式 */
+
+/* ---------- 云存档 ---------- */
+.wza-cloud {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 1150;
+    font-family: var(--font-ui, system-ui, sans-serif);
+}
+
+.wza-cloud__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 17px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 212, 255, 0.4);
+    background: rgba(6, 12, 24, 0.88);
+    color: var(--text-primary, #fff);
+    font: inherit;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+    backdrop-filter: blur(8px);
+    transition: var(--transition, all 0.25s ease);
+}
+
+.wza-cloud__btn:hover {
+    border-color: var(--primary-color, #00d4ff);
+    box-shadow: var(--glow, 0 0 20px rgba(0, 212, 255, 0.3));
+}
+
+.wza-cloud__btn[data-state="synced"] {
+    border-color: rgba(110, 231, 183, 0.5);
+}
+
+.wza-cloud__btn[data-state="error"] {
+    border-color: rgba(255, 155, 155, 0.6);
+}
+
+.wza-cloud__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--text-secondary, #91a9c7);
+    flex: none;
+}
+
+.wza-cloud__btn[data-state="synced"] .wza-cloud__dot { background: #6ee7b7; box-shadow: 0 0 10px #6ee7b7; }
+.wza-cloud__btn[data-state="error"] .wza-cloud__dot { background: #ff9b9b; }
+.wza-cloud__btn[data-state="dirty"] .wza-cloud__dot { background: #ffcf6b; }
+
+.wza-cloud__panel {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 12px);
+    width: min(360px, calc(100vw - 32px));
+    border-radius: 18px;
+    border: 1px solid var(--border-light, rgba(255, 255, 255, 0.18));
+    background:
+        radial-gradient(circle at 100% 0%, rgba(0, 212, 255, 0.12), transparent 60%),
+        rgba(8, 12, 22, 0.97);
+    box-shadow: 0 26px 60px rgba(0, 0, 0, 0.55);
+    color: var(--text-primary, #fff);
+    padding: 18px;
+    display: none;
+}
+
+.wza-cloud__panel.is-open {
+    display: block;
+    animation: wza-cloud-in 0.22s ease;
+}
+
+@keyframes wza-cloud-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+}
+
+.wza-cloud__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.wza-cloud__head h3 {
+    margin: 0;
+    font-size: 0.98rem;
+}
+
+.wza-cloud__head p {
+    margin: 4px 0 0;
+    font-size: 0.76rem;
+    color: var(--text-secondary, #91a9c7);
+    line-height: 1.5;
+}
+
+.wza-cloud__close {
+    border: 0;
+    background: transparent;
+    color: var(--text-secondary, #91a9c7);
+    font-size: 1rem;
+    cursor: pointer;
+    line-height: 1;
+    padding: 2px;
+}
+
+.wza-cloud__status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    font-size: 0.8rem;
+    line-height: 1.5;
+    color: var(--text-secondary, #c3d2e6);
+    margin-bottom: 12px;
+}
+
+.wza-cloud__actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.wza-cloud__actions .wza-btn {
+    flex: 1 1 auto;
+}
+
+.wza-cloud__meta {
+    margin: 12px 0 0;
+    font-size: 0.74rem;
+    line-height: 1.7;
+    color: var(--text-secondary, #91a9c7);
+}
+
+.wza-cloud__switch {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
+    font-size: 0.8rem;
+    color: var(--text-secondary, #c3d2e6);
+}
+
+.wza-cloud__switch input {
+    accent-color: var(--primary-color, #00d4ff);
+    width: 16px;
+    height: 16px;
+}
+
+.wza-cloud__form {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    margin-top: 6px;
+}
+
+.wza-cloud__form .wza-input {
+    padding: 9px 12px;
+    font-size: 0.86rem;
+}
+
+.wza-cloud__form-row {
+    display: flex;
+    gap: 8px;
+}
+
+.wza-cloud__form-row .wza-btn {
+    flex: 1;
+}
+
+.wza-cloud__link {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--primary-color, #00d4ff);
+    font: inherit;
+    font-size: 0.77rem;
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.wza-cloud__note {
+    margin: 10px 0 0;
+    font-size: 0.72rem;
+    line-height: 1.6;
+    color: var(--text-secondary, #7f93ab);
+}
+
+/* ---------- 与本站深色主题对齐 ---------- */
+.wza-cloud__panel {
+    background:
+        radial-gradient(circle at 100% 0%, rgba(0, 212, 255, 0.1), transparent 62%),
+        rgba(8, 12, 22, 0.97);
+    border-color: rgba(255, 255, 255, 0.14);
+}
+
+.wza-cloud__btn {
+    font-family: inherit;
+}
+
+body.theme-light .wza-cloud__panel {
+    background: #f9fafc;
+    color: #16202e;
+    border-color: rgba(15, 23, 42, 0.12);
+}
+
+body.theme-light .wza-cloud__status {
+    background: rgba(15, 23, 42, 0.04);
+    color: #3c4a5c;
+}
+
+body.theme-light .wza-cloud__meta,
+body.theme-light .wza-cloud__note,
+body.theme-light .wza-cloud__switch {
+    color: #5b6b7f;
+}
+
+body.theme-light .wza-cloud__close {
+    color: #5b6b7f;
+}
+
+@media (max-width: 640px) {
+    .wza-cloud {
+        right: 12px;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .wza-cloud__btn {
+        padding: 9px 13px;
+        font-size: 0.78rem;
+    }
+}
