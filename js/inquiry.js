@@ -840,6 +840,7 @@
         updateProgress(values);
         updatePreview(values);
         updateGate(values);
+        refreshCloudUi();
 
         if (settings.save !== false) scheduleSave();
     }
@@ -1380,54 +1381,14 @@
     }
 
 
-    /* ---------- Reori 云存档：纯前端匿名追加（不需要令牌） ---------- */
+    /* ---------- Reori 云存档：个人问卷存档 ---------- */
 
-    const REORI_HOST = 'https://reori.cn';
-    const REORI_SHARE_KEY = 'wza.reori.share.v1';
-    const MAX_UPLOAD_BYTES = 60000;
+    const CLOUD_GAME = 'profile';
+    const CLOUD_PREFIX = 'wza-profile-inquiry';
+    const CLOUD_PATH = 'saves/';
 
-    function pad2(value) {
-        return String(value).padStart(2, '0');
-    }
-
-    function randomId() {
-        const cryptoObj = window.crypto;
-        if (cryptoObj && typeof cryptoObj.randomUUID === 'function') return cryptoObj.randomUUID();
-        const bytes = new Uint8Array(16);
-        if (cryptoObj && typeof cryptoObj.getRandomValues === 'function') cryptoObj.getRandomValues(bytes);
-        else for (let index = 0; index < bytes.length; index += 1) bytes[index] = Math.floor(Math.random() * 256);
-        return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
-    }
-
-    function decodeShare(raw) {
-        const text = String(raw == null ? '' : raw).trim();
-        if (!text) return '';
-        try {
-            const decoded = atob(text.replace(/-/g, '+').replace(/_/g, '/'));
-            return /^[A-Za-z0-9_-]{4,128}$/.test(decoded) ? decoded : '';
-        } catch (error) {
-            return '';
-        }
-    }
-
-    function reoriShare() {
-        const config = window.REORI_UPLOAD || {};
-        const fromConfig = decodeShare(config.shareB64);
-        if (fromConfig) return fromConfig;
-        const plain = String(config.share == null ? '' : config.share).trim();
-        if (/^[A-Za-z0-9_-]{4,128}$/.test(plain)) return plain;
-        try {
-            const stored = String(localStorage.getItem(REORI_SHARE_KEY) || '').trim();
-            return /^[A-Za-z0-9_-]{4,128}$/.test(stored) ? stored : '';
-        } catch (error) {
-            return '';
-        }
-    }
-
-    function uploadPath() {
-        const now = new Date();
-        const date = `${now.getFullYear()}-${pad2(now.getMonth() + 1)}-${pad2(now.getDate())}`;
-        return `profiles/inquiry-${date}-${randomId()}.json`;
+    function cloudApi() {
+        return window.CloudSave || null;
     }
 
     function setCloudStatus(message, kind) {
@@ -1437,96 +1398,125 @@
         status.className = `friend-cloud-status${kind ? ` is-${kind}` : ''}`;
     }
 
-    function reoriErrorMessage(status, data) {
-        const detail = data && (data.error || data.message || data.detail);
-        if (status === 401 || status === 403) {
-            return '云存档拒绝了这次提交：请在 Reori 的权限设置里给未登录用户开放 profiles/ 的追加权限。';
+    function refreshCloudUi() {
+        const api = cloudApi();
+        const loginBtn = document.getElementById('inquiryCloudLogin');
+        const saveBtn = document.getElementById('inquiryCloudSave');
+        const restoreBtn = document.getElementById('inquiryCloudRestore');
+        if (!loginBtn || !saveBtn || !restoreBtn) return;
+        if (!api) {
+            loginBtn.disabled = true;
+            saveBtn.disabled = true;
+            restoreBtn.disabled = true;
+            setCloudStatus('云存档脚本未加载，请检查 js/cloud-save.js 与 js/reori-db.js。', 'error');
+            return;
         }
-        if (status === 404) return '找不到对应的分享，请确认分享码是否正确、分享是否仍然有效。';
-        if (status === 413) return '档案内容过大，请精简后重试。';
-        if (status === 429) return '提交过于频繁，请稍后再试。';
-        return detail || `提交失败（HTTP ${status}）`;
+        const user = api.currentUser ? api.currentUser() : null;
+        loginBtn.disabled = false;
+        loginBtn.textContent = user ? '切换账号 / 退出' : '登录 / 注册';
+        saveBtn.disabled = !user;
+        restoreBtn.disabled = !user;
+        if (user) {
+            const name = user.username || user.id || '已登录';
+            setCloudStatus(`当前账号：${name}。保存会覆盖云端这一份；恢复会用云端内容覆盖本机草稿。`, 'ok');
+        } else {
+            setCloudStatus('尚未登录。填写助手会先保存在本机，登录后可以保存到云端。', '');
+        }
     }
 
     function initCloud() {
-        const button = document.getElementById('cloudUploadBtn');
-        if (!button) return;
-        button.addEventListener('click', uploadCloud);
-        if (!reoriShare()) {
-            button.disabled = true;
-            setCloudStatus('上传尚未配置：请在 js/reori-config.js 填入分享码后重新部署。', 'error');
-            return;
-        }
-        button.disabled = false;
-        setCloudStatus('填写完成后点击「提交档案」，档案会直接保存到 Reori 云存档。', '');
-    }
+        const loginBtn = document.getElementById('inquiryCloudLogin');
+        const saveBtn = document.getElementById('inquiryCloudSave');
+        const restoreBtn = document.getElementById('inquiryCloudRestore');
+        if (!loginBtn || !saveBtn || !restoreBtn) return;
 
-    async function uploadCloud() {
-        const button = document.getElementById('cloudUploadBtn');
-        if (!button || button.disabled) return;
+        document.addEventListener('wza-cloud-login', refreshCloudUi);
+        document.addEventListener('wza-cloud-logout', refreshCloudUi);
+        document.addEventListener('wza-cloud-restored', () => window.location.reload());
 
-        const share = reoriShare();
-        if (!share) {
-            setCloudStatus('上传尚未配置：请在 js/reori-config.js 填入分享码后重新部署。', 'error');
-            return;
-        }
-
-        const result = validateAll();
-        if (result.missing.length || result.invalid.length) {
-            focusFirstProblem();
-            const problems = [];
-            if (result.missing.length) problems.push(`还差 ${result.missing.length} 项必填`);
-            if (result.invalid.length) problems.push(`${result.invalid.length} 项格式待修正`);
-            setCloudStatus(`不能提交：${problems.join('，')}。`, 'error');
-            toast(`${problems.join('，')}，完成后才能提交档案`);
-            return;
-        }
-
-        let body;
-        try {
-            body = JSON.stringify({ path: uploadPath(), json: JSON.parse(exportText()) });
-        } catch (error) {
-            setCloudStatus('无法生成档案内容，请刷新页面后重试。', 'error');
-            return;
-        }
-        if (new TextEncoder().encode(body).length > MAX_UPLOAD_BYTES) {
-            setCloudStatus('档案内容过大，请精简后重试。', 'error');
-            return;
-        }
-
-        button.disabled = true;
-        button.textContent = '提交中…';
-        setCloudStatus('正在提交到 Reori 云存档…', '');
-
-        try {
-            const response = await fetch(`${REORI_HOST}/f/${encodeURIComponent(share)}/.db/append`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body,
-                credentials: 'omit',
-                cache: 'no-store'
-            });
-            let data = null;
-            try { data = await response.json(); } catch (error) {}
-            if (!response.ok || (data && data.ok === false)) {
-                throw new Error(reoriErrorMessage(response.status, data));
+        loginBtn.addEventListener('click', () => {
+            if (!cloudApi()) return;
+            const cloudBtn = document.querySelector('.wza-cloud__btn');
+            if (!cloudBtn) {
+                setCloudStatus('云存档面板未加载，请刷新页面后重试。', 'error');
+                return;
             }
+            /* 已登录时打开面板即可退出或切换账号 */
+            cloudBtn.click();
+        });
+
+        saveBtn.addEventListener('click', saveToCloud);
+        restoreBtn.addEventListener('click', restoreFromCloud);
+        refreshCloudUi();
+    }
+
+    function cloudPath() {
+        const api = cloudApi();
+        const user = api && api.currentUser ? api.currentUser() : null;
+        if (!user) return '';
+        const id = user.id || user.userid || user.uid || user.username || '';
+        return id ? `${CLOUD_PATH}${id}/${CLOUD_GAME}.json` : '';
+    }
+
+    async function saveToCloud() {
+        const api = cloudApi();
+        if (!api || !api.uploadNow) return;
+        const saveBtn = document.getElementById('inquiryCloudSave');
+        const user = api.currentUser ? api.currentUser() : null;
+        if (!user) {
+            setCloudStatus('请先登录 Reori 账号。', 'error');
+            return;
+        }
+        saveBtn.disabled = true;
+        saveBtn.textContent = '保存中…';
+        setCloudStatus('正在写入云端…', '');
+        try {
             saveDraft();
-            remember('已提交给站长', { silent: true });
-            setCloudStatus('档案已提交，站长会登录 Reori 后台查看。请勿重复提交。', 'ok');
-            toast('档案提交成功');
+            const result = await api.uploadNow(CLOUD_GAME, CLOUD_PREFIX);
+            setCloudStatus(`已保存到云端：${result.path}。换设备登录同一账号即可恢复。`, 'ok');
+            toast('问卷已保存到云端');
         } catch (error) {
-            const message = error && error.message ? error.message : '';
-            setCloudStatus(
-                message || '无法连接到 Reori 云存档：请确认网络正常，且分享允许本站跨域提交。',
-                'error'
-            );
-            toast('提交失败，请稍后重试');
+            setCloudStatus(error && error.message ? error.message : '保存失败，请稍后重试。', 'error');
+            toast('保存到云端失败');
         } finally {
-            button.disabled = false;
-            button.textContent = '提交档案';
+            saveBtn.disabled = false;
+            saveBtn.textContent = '保存到云端';
         }
     }
+
+    async function restoreFromCloud() {
+        const api = cloudApi();
+        if (!api || !window.ReoriDB) return;
+        const restoreBtn = document.getElementById('inquiryCloudRestore');
+        const path = cloudPath();
+        if (!path) {
+            setCloudStatus('请先登录 Reori 账号。', 'error');
+            return;
+        }
+        if (!window.confirm('从云端恢复会用云端问卷覆盖本机当前草稿，确定继续？（页面会重新加载）')) return;
+        restoreBtn.disabled = true;
+        restoreBtn.textContent = '恢复中…';
+        setCloudStatus('正在读取云端存档…', '');
+        try {
+            const data = await window.ReoriDB.readJSON(path, null);
+            const keys = data && data.keys && typeof data.keys === 'object' ? data.keys : null;
+            if (!keys || !Object.keys(keys).length) throw new Error('云端还没有这份问卷，先点「保存到云端」。');
+            let stored = false;
+            try {
+                window.localStorage.setItem('wza.cs.restore', JSON.stringify({ game: CLOUD_GAME, at: Date.now(), keys }));
+                stored = window.localStorage.getItem('wza.cs.restore') !== null;
+            } catch (error) { stored = false; }
+            if (!stored) throw new Error('本机存储不可写，无法恢复（请关闭无痕模式）');
+            toast('已恢复云端问卷，正在重新加载…');
+            window.setTimeout(() => window.location.reload(), 500);
+        } catch (error) {
+            setCloudStatus(error && error.message ? error.message : '恢复失败，请稍后重试。', 'error');
+            toast('从云端恢复失败');
+            restoreBtn.disabled = false;
+            restoreBtn.textContent = '从云端恢复';
+        }
+    }
+
     /* ---------- 操作 ---------- */
 
     function bindEvents() {

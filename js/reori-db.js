@@ -253,8 +253,11 @@
     }
 
     function mkdir(path) {
-        return request('mkdir', { method: 'POST', body: { path: path } }).catch(function (error) {
-            if (error.code === 'exists' || error.code === 'conflict') return { ok: true };
+        /* 只在「目录级」建目录：用户写范围是 /saves/{userid}(/.*)?，
+           传目录本身会命中，末尾带斜杠更稳妥 */
+        var target = String(path || '').replace(/\/+$/, '');
+        return request('mkdir', { method: 'POST', body: { path: target } }).catch(function (error) {
+            if (error.code === 'exists' || error.code === 'conflict' || error.status === 409) return { ok: true };
             throw error;
         });
     }

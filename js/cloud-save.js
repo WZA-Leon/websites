@@ -24,6 +24,10 @@
         return node;
     }
 
+    function notify(type, detail) {
+        try { document.dispatchEvent(new CustomEvent('wza-cloud-' + type, { detail: detail || null })); } catch (error) { /* ignore */ }
+    }
+
     function toast(message, kind) {
         var node = el('div', 'wza-toast' + (kind === 'error' ? ' wza-toast--error' : ''), message);
         node.setAttribute('role', 'status');
@@ -70,9 +74,26 @@
         var data = {};
         storageKeys(prefix).forEach(function (key) {
             if (SITE_KEYS.test(key)) return;
+            /* 问卷的「填写记忆」和其它辅助键不进云存档，只同步主草稿 */
+            if (prefix === 'wza-profile-inquiry' && key !== 'wza-profile-inquiry-v2') return;
             data[key] = window.localStorage.getItem(key);
         });
         return data;
+    }
+
+    function lastHashKey(game) {
+        return HASH_KEY + game;
+    }
+
+    function setGlobalLast(game, hash) {
+        try {
+            window.localStorage.setItem(lastHashKey(game), JSON.stringify({ hash: hash, at: Date.now() }));
+        } catch (error) { /* ignore */ }
+    }
+
+    function paintCloudState(stateName) {
+        var node = document.querySelector('.wza-cloud__btn');
+        if (node) node.setAttribute('data-state', stateName || 'idle');
     }
 
     function hashOf(text) {
@@ -122,7 +143,10 @@
         var state = { busy: false, timer: 0, lastHash: '', cloudAt: 0 };
 
         function saveStatePath() {
-            return GAME_ROOT + userId() + '/' + game + '.json';
+            /* 新版分享要求用户目录已存在才能写入，这里只保证目录，不碰文件 */
+            var dir = GAME_ROOT + userId() + '/';
+            if (window.ReoriDB && ReoriDB.mkdir) ReoriDB.mkdir(dir).catch(function () { /* ignore */ });
+            return dir + game + '.json';
         }
 
         function localHash() {
@@ -212,6 +236,7 @@
                     login.disabled = true;
                     ReoriDB.login(userInput.value.trim(), passInput.value).then(function () {
                         toast('登录成功');
+                        notify('login');
                         state.busy = false;
                         refresh();
                         openPanel();
@@ -265,6 +290,7 @@
                     ReoriDB.register(regUser.value.trim(), regPass.value).then(function (result) {
                         if (result && result.token) {
                             toast('注册成功，已自动登录');
+                            notify('login');
                             state.busy = false;
                             refresh();
                             openPanel();
@@ -272,6 +298,7 @@
                         }
                         return ReoriDB.login(regUser.value.trim(), regPass.value).then(function () {
                             toast('注册成功，已自动登录');
+                            notify('login');
                             state.busy = false;
                             refresh();
                             openPanel();
@@ -329,6 +356,7 @@
             logout.addEventListener('click', function () {
                 ReoriDB.logout().then(function () {
                     toast('已退出登录');
+                    notify('logout');
                     refresh();
                     openPanel();
                 });
@@ -436,6 +464,8 @@
                     setLast(hashOf(cloud));
                     paint('synced');
                     toast('已恢复云端进度，正在重新加载…');
+                    notify('restored', { game: game, keys: Object.keys(data.keys || {}).length });
+                    document.dispatchEvent(new CustomEvent('wza-cloud-restored', { detail: { game: game } }));
                     setTimeout(function () { window.location.reload(); }, 600);
                     return null;
                 }
@@ -519,6 +549,43 @@
     window.CloudSave = {
         mount: Mount,
         autoMount: autoMount,
+        /* 立即上传当前快照（供页面「保存到云端」按钮使用） */
+        uploadNow: function (game, prefix) {
+            var targetGame = game || (document.body && document.body.getAttribute('data-cloud-game')) || '';
+            var realPrefix = prefix;
+            if (realPrefix === undefined) {
+                realPrefix = (document.body && document.body.getAttribute('data-cloud-prefix')) || '';
+            }
+            if (!window.ReoriDB || !userId()) {
+                return Promise.reject(new Error('请先在右下角「云存档」面板登录 Reori 账号'));
+            }
+            var keys = snapshot(realPrefix);
+            if (!Object.keys(keys).length) {
+                return Promise.reject(new Error('本机还没有可上传的内容，先填写或玩一局吧'));
+            }
+            var dir = GAME_ROOT + userId() + '/';
+            var path = dir + targetGame + '.json';
+            var ensureDir = ReoriDB.mkdir ? ReoriDB.mkdir(dir) : Promise.resolve();
+            var payload = { game: targetGame, version: 1, updatedAt: Date.now(), keys: keys };
+            function write() {
+                return ReoriDB.writeJSON(path, payload);
+            }
+            /* 目录可能被清理过：先建目录，遇到父目录缺失时重试一次 */
+            return ensureDir.catch(function () { /* ignore */ }).then(write).catch(function (error) {
+                var code = error && (error.code || '');
+                var status = error && error.status;
+                if (status === 403 || status === 409 || code === 'not_found' || code === 'missing_parent') {
+                    return ReoriDB.mkdir(dir).then(write);
+                }
+                throw error;
+            }).then(function () {
+                setGlobalLast(targetGame, hashOf(JSON.stringify(keys)));
+                paintCloudState('synced');
+                return { path: path, keys: Object.keys(keys).length };
+            });
+        },
+        /* 当前是否已登录 Reori 账号 */
+        currentUser: currentUser,
         /* 供调试/测试使用：返回某个游戏当前的本地快照 */
         snapshot: function (game, prefix) {
             var target = game || (document.body && document.body.getAttribute('data-cloud-game')) || '';

@@ -10,9 +10,10 @@
     <script src="js/page-loader.js"></script>
     <link rel="stylesheet" href="style.css?v=20261205-1">
     <link rel="stylesheet" href="css/friend-cloud.css?v=20261212-5">
+    <link rel="stylesheet" href="css/cloud-save.css?v=20261214-2">
     <link rel="stylesheet" href="css/inquiry.css?v=20261212-6">
 </head>
-<body class="inquiry-page">
+<body class="inquiry-page" data-cloud-game="profile" data-cloud-label="个人主页档案" data-cloud-prefix="wza-profile-inquiry">
     <div id="nav-placeholder"></div>
 
     <section class="hero inquiry-hero">
@@ -32,7 +33,7 @@
                     </div>
                     <p class="inquiry-privacy">
                         <i class="fas fa-shield-halved" aria-hidden="true"></i>
-                        草稿只保存在本机。点击“提交档案”后，完整问卷将安全发送至 Reori 云存储，仅供站长登录后台查看；请勿填写不愿分享的敏感信息。
+                        草稿先保存在本机。登录 Reori 账号后，可以把完整问卷保存到自己的云存档；也可以导出 JSON 直接交给站长。请勿填写不愿分享的敏感信息。
                     </p>
                 </div>
             </div>
@@ -111,13 +112,15 @@
 
                     <section class="inquiry-card inquiry-cloud-card" id="inquiryCloud">
                         <div class="inquiry-card-head">
-                            <h2><i class="fas fa-cloud-arrow-up" aria-hidden="true"></i> 提交主页档案</h2>
+                            <h2><i class="fas fa-cloud-arrow-up" aria-hidden="true"></i> 云存档</h2>
                         </div>
-                        <p class="friend-cloud-status">必填内容完成后，可直接提交给站长。档案保存在 Reori 云存档的私有目录，只有站长登录后台查看；请确认你愿意提交问卷中填写的个人资料。</p>
+                        <p class="friend-cloud-status">登录 Reori 账号后，可以把完整问卷保存到自己的云存档；换设备或清缓存后，登录同一账号即可恢复。填写助手也会每 30 秒自动同步一次。</p>
                         <div class="friend-cloud-actions">
-                            <button type="button" class="friend-cloud-btn" id="cloudUploadBtn" disabled>提交档案</button>
+                            <button type="button" class="friend-cloud-btn" id="inquiryCloudLogin">登录 / 注册</button>
+                            <button type="button" class="friend-cloud-btn friend-cloud-btn--ghost" id="inquiryCloudSave" disabled>保存到云端</button>
+                            <button type="button" class="friend-cloud-btn friend-cloud-btn--ghost" id="inquiryCloudRestore" disabled>从云端恢复</button>
                         </div>
-                        <p class="friend-cloud-status" id="cloudStatus" role="status" aria-live="polite">正在检查上传配置…</p>
+                        <p class="friend-cloud-status" id="cloudStatus" role="status" aria-live="polite">正在检查云存档状态…</p>
                     </section>
 
                     <section class="inquiry-card">
@@ -137,7 +140,10 @@
 
     <div id="footer-placeholder"></div>
     <script src="script.js"></script>
+    <script src="js/cloud-restore.js?v=20261214-1"></script>
+    <script src="js/reori-db.js?v=20261214-2"></script>
+    <script src="js/cloud-save.js?v=20261214-5"></script>
     <script src="js/reori-config.js?v=20261212-1"></script>
-    <script src="js/inquiry.js?v=20261212-7"></script>
+    <script src="js/inquiry.js?v=20261214-3"></script>
 </body>
 </html>
